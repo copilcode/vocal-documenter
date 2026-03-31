@@ -1,0 +1,116 @@
+# Vocal Documenter — Spécifications du projet
+Version 2.0 | Rédigé le 2026-03-31
+
+---
+
+## 1. Vision générale
+
+Un agent conversationnel vocal qui joue le rôle d'un collègue intelligent dans une session de travail à distance. L'utilisateur parle librement de son projet, et l'agent écoute, analyse, questionne et documente en temps réel. L'objectif final est de produire une documentation projet complète et structurée, prête à servir de base pour un développement logiciel.
+
+---
+
+## 2. Expérience utilisateur
+
+### 2.1 Interaction vocale naturelle
+- L'agent parle et écoute comme dans une vraie conversation.
+- L'agent détecte automatiquement la fin d'une prise de parole (silence, intonation, fin de phrase).
+- L'agent ne coupe jamais l'utilisateur : il attend systématiquement la fin de sa phrase.
+- Si l'utilisateur prend la parole pendant que l'agent parle, l'agent s'arrête immédiatement et écoute.
+- Le délai de réponse de l'agent doit être imperceptible (< 1,5 secondes entre la fin de la parole utilisateur et le début de la réponse de l'agent).
+
+### 2.2 Comportement de l'agent
+- L'agent adopte un ton professionnel mais décontracté, comme un consultant bienveillant.
+- Il reformule ce qu'il a compris pour valider sa compréhension.
+- Il pose des questions ciblées pour approfondir les zones floues.
+- Il signale activement les incohérences détectées et demande confirmation avant de les enregistrer.
+- Il challenge les décisions de l'utilisateur avec bienveillance ("As-tu pensé à...?", "Qu'est-ce qui se passe si...?").
+- Il ne submerge pas l'utilisateur : une question à la fois, maximum.
+
+### 2.3 Cycle de session
+- La session ne se termine pas automatiquement : c'est l'utilisateur qui choisit de s'arrêter.
+- L'utilisateur peut interrompre à tout moment (vocal ou clavier).
+- À chaque démarrage, l'agent reprend le contexte de la session précédente et propose un résumé de l'état de la documentation.
+- L'agent est immédiatement opérationnel dès le premier échange, sans phase de "recalibrage".
+
+---
+
+## 3. Gestion de la connaissance
+
+### 3.1 Structure de la base de connaissance
+- La documentation est maintenue sous forme d'arbre de connaissance (graphe orienté).
+- Chaque nœud représente un concept, une fonctionnalité, un module, une contrainte, ou une décision projet.
+- Chaque nœud a un état de complétude : non documenté / partiellement documenté / documenté / validé.
+- Les relations entre nœuds sont typées : dépendance, composition, alternative, conflit, etc.
+
+### 3.2 Comportement en arrière-plan
+- En parallèle de la conversation, l'agent analyse en continu l'arbre de connaissance.
+- Il identifie les branches peu ou pas documentées et priorise ses questions en conséquence.
+- Il détecte les contradictions entre nœuds et les remonte à l'utilisateur.
+- Il propose de lui-même des sujets à aborder quand la conversation s'essouffle.
+
+### 3.3 Persistance
+- La base de connaissance est sauvegardée en continu (pas seulement à la fin de session).
+- En cas d'interruption brutale (crash, coupure), aucune donnée ne doit être perdue.
+- Format de stockage : fichiers locaux (JSON ou similaire), versionnés si possible.
+
+---
+
+## 4. Sorties documentaires
+
+L'agent produit, à tout moment sur demande ou en fin de session, les livrables suivants :
+
+- **Résumé textuel** : description synthétique du projet, de ses objectifs, contraintes et architecture prévue.
+- **Graphe de connaissance** : visualisation de l'arbre avec état de complétion par nœud.
+- **Backlog fonctionnel** : liste des fonctionnalités identifiées, organisées par priorité et domaine.
+- **Document de décisions** : historique des choix architecturaux et fonctionnels avec leur justification.
+- **Questions ouvertes** : liste des zones non résolues ou incohérences à traiter.
+
+---
+
+## 5. Architecture technique
+
+### 5.1 Speech-to-Text (STT)
+- Transcription en temps réel, bas-latence (streaming, pas de traitement par batch).
+- Détection de fin de parole basée sur le silence ET la sémantique (fin de phrase complète).
+- Modèles envisagés : Whisper (local ou API), Deepgram, AssemblyAI.
+
+### 5.2 LLM (cerveau de l'agent)
+- Modèle de langage puissant, via API cloud (ex : Claude API).
+- La gestion du contexte de conversation doit être optimisée pour des sessions longues.
+- Le LLM reçoit à chaque tour : la transcription, l'état actuel de l'arbre de connaissance, les zones à approfondir.
+
+### 5.3 Text-to-Speech (TTS)
+- Synthèse vocale naturelle, avec voix cohérente entre les sessions.
+- Streaming audio : l'agent commence à parler dès que le début de la réponse est prêt.
+- Modèles envisagés : ElevenLabs, OpenAI TTS, Coqui (local).
+
+### 5.4 Pipeline de latence
+- Le pipeline STT → LLM → TTS doit être entièrement streamé pour minimiser la latence totale.
+- Objectif : temps de réponse ressenti < 2 secondes dans des conditions réseau normales.
+- La détection d'interruption de l'utilisateur doit court-circuiter immédiatement la sortie TTS.
+
+### 5.5 Stockage et état
+- Session state persisté localement après chaque échange.
+- Arbre de connaissance sérialisé en JSON avec horodatage des mises à jour.
+- Historique des échanges conservé pour permettre la reprise de contexte.
+
+---
+
+## 6. Contraintes non fonctionnelles
+
+| Critère            | Exigence                                                |
+|--------------------|---------------------------------------------------------|
+| Latence            | < 2s entre fin de parole et début de réponse            |
+| Interruption       | Arrêt du TTS en < 200ms si l'utilisateur parle          |
+| Persistance        | Zéro perte de données en cas de crash                   |
+| Reprise de session | Opérationnel au premier échange après redémarrage       |
+| Portabilité        | Fonctionne sur macOS, idéalement aussi Linux/Windows    |
+
+---
+
+## 7. Hors périmètre (v1)
+
+- Interface graphique élaborée (une interface CLI ou web minimaliste suffit pour la v1).
+- Collaboration multi-utilisateurs.
+- Intégration avec des outils tiers (Jira, Notion, GitHub...) — prévu pour v2.
+- Export vers des formats complexes (Word, PDF avec mise en page) — prévu pour v2.

@@ -1,0 +1,9 @@
+Je voudrais un sytème vocal complet pour documenter des projets.
+L'idée serait d'avoir un agent vocal interactif, comme un collègue dans une visioconférence.
+On discute ensemble, lui et moi. Je lui explique ce que je veux, il prend note, il challenge, il pose des questions, il vérifie et demande confirmation en cas d'incohérence.
+L'idée est d'avoir une documentation complète (sous forme de graphe, de texte, de ce que tu veux), pour ensuite lancer le développement d'un projet.
+L'agent vocal IA est autonome, il détecte quand j'ai fini ma phrase, quand j'ai fini de parler, il ne me coupe pas et s'arrête de parler si je l'interrompt.
+Les IA peuvent être dans le cloud, et utilisée via des API. Mais j'ai besoin d'un système fluide. Pas de pose de 100 secondes entre moi et lui quand on parle.
+En arrière plan, l'agent maintient une base de connaissance, sous forme d'arbre, investigue des branches trop peu documentée, challenge alors l'utilisateur, etc.
+Le cycle ne s'arrête jamais. C'est l'utilisateur qui interrompt le programme quand il veut arrêter.
+L'utilisateur doit pouvoir redémarrer le programe et reprendre là ou il avait arrêté. L'agent est capable de reprendre le contexte des dernières discussions pour être direct opérationnel sur le premier échange.
